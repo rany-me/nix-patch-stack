@@ -6,7 +6,7 @@
 }:
 
 buildGoModule {
-  pname = "overlay";
+  pname = "nix-patch-stack";
   version = "unstable";
   src = lib.fileset.toSource {
     root = ./.;
@@ -25,11 +25,11 @@ buildGoModule {
   nativeBuildInputs = [ makeWrapper ];
   # Nix is left to PATH: sources are fetched with the caller's pinned one.
   postInstall = ''
-    wrapProgram $out/bin/overlay --prefix PATH : ${lib.makeBinPath [ quilt ]}
+    wrapProgram $out/bin/nix-patch-stack --prefix PATH : ${lib.makeBinPath [ quilt ]}
   '';
   meta = {
     description = "Quilt patch stacks for the packages of a flake's Nixpkgs overlay";
-    mainProgram = "overlay";
+    mainProgram = "nix-patch-stack";
     platforms = lib.platforms.unix;
   };
 }

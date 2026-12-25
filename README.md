@@ -1,4 +1,4 @@
-# overlay
+# nix-patch-stack
 
 Edit the patch stacks of a flake's Nixpkgs overlay with Quilt.
 
@@ -14,29 +14,29 @@ ppp = prev.ppp.overrideAttrs (old: {
 });
 ```
 
-`overlay` edits a stack in a throwaway worktree under `.patch-worktrees/`. The
+`nix-patch-stack` edits a stack in a throwaway worktree under `.patch-worktrees/`. The
 worktree is the locked source with the package's own patches already applied,
 which is what the stack applies to in the build. Add `.patch-worktrees` to
 `.gitignore`.
 
 ```sh
-overlay list                              # every stack and its worktree
-overlay new ppp fix-timeout pppd/main.c   # start pkgs/ppp/patches/NNNN-fix-timeout.patch
-overlay edit ppp pppd/main.c              # track more files and open EDITOR
-overlay refresh ppp                       # write the patch
-overlay select ppp 0001-some.patch        # change an older patch instead
-overlay discard ppp                       # delete the worktree
+nix-patch-stack list                              # every stack and its worktree
+nix-patch-stack new ppp fix-timeout pppd/main.c   # start pkgs/ppp/patches/NNNN-fix-timeout.patch
+nix-patch-stack edit ppp pppd/main.c              # track more files and open EDITOR
+nix-patch-stack refresh ppp                       # write the patch
+nix-patch-stack select ppp 0001-some.patch        # change an older patch instead
+nix-patch-stack discard ppp                       # delete the worktree
 ```
 
-After a flake update, `overlay refresh-all` regenerates every stack against the
+After a flake update, `nix-patch-stack refresh-all` regenerates every stack against the
 new sources and writes nothing unless all of them still apply. When one does
-not, `overlay discard NAME` and `overlay setup NAME` leave a worktree stopped at
-the failing patch to repair it in. `overlay help` lists the rest, including
-`overlay quilt NAME ...` for any Quilt command.
+not, `nix-patch-stack discard NAME` and `nix-patch-stack setup NAME` leave a worktree stopped at
+the failing patch to repair it in. `nix-patch-stack help` lists the rest, including
+`nix-patch-stack quilt NAME ...` for any Quilt command.
 
 ## The flake it works on
 
-`overlay` runs from anywhere inside a Git checkout of a flake. That flake needs a
+`nix-patch-stack` runs from anywhere inside a Git checkout of a flake. That flake needs a
 `nixpkgs` input and an overlay output. Sources are built with the `nix` on
 `PATH`, so a dev shell that pins Nix pins the sources too.
 
@@ -53,16 +53,16 @@ module recipe and is called from `linuxPackages_latest`.
 
 ## Installing
 
-The flake has `packages.<system>.overlay` and `overlays.default`, which adds
-`overlay`. In a dev shell:
+The flake has `packages.<system>.nix-patch-stack` and `overlays.default`, which adds
+`nix-patch-stack`. In a dev shell:
 
 ```nix
-inputs.overlay = {
-  url = "github:rany-me/overlay";
+inputs.nix-patch-stack = {
+  url = "github:rany-me/nix-patch-stack";
   inputs.nixpkgs.follows = "nixpkgs";
 };
 # ...
-packages = [ inputs.overlay.packages.${system}.overlay ];
+packages = [ inputs.nix-patch-stack.packages.${system}.nix-patch-stack ];
 ```
 
 ## Working here

@@ -1,4 +1,4 @@
-module github.com/rany-me/overlay
+module github.com/rany-me/nix-patch-stack
 
 go 1.26.0
 

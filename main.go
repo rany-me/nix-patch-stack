@@ -1,4 +1,4 @@
-// overlay edits the patch stacks of a flake's Nixpkgs overlay with Quilt. Each
+// nix-patch-stack edits the patch stacks of a flake's Nixpkgs overlay with Quilt. Each
 // stack gets a throwaway worktree of the package's locked source, where patches
 // are pushed, edited and refreshed back into pkgs/<package>/patches.
 package main
@@ -60,7 +60,7 @@ type usageError struct{ error }
 
 type command struct {
 	name, arguments, summary string
-	// detail is shown by `overlay help NAME` only.
+	// detail is shown by `nix-patch-stack help NAME` only.
 	detail   string
 	min, max int // max < 0: any number
 	run      func(o *overlay, args []string) error
@@ -121,7 +121,7 @@ func help(name string) error {
 			return usageError{fmt.Errorf("unknown command %q", name)}
 		}
 		fmt.Printf("%s\n\n%s\n  %s\n", c.summary, heading("Usage"),
-			stdout.paint(cyan, strings.TrimSpace("overlay "+c.name+" "+c.arguments)))
+			stdout.paint(cyan, strings.TrimSpace("nix-patch-stack "+c.name+" "+c.arguments)))
 		if c.detail != "" {
 			fmt.Printf("\n%s\n", c.detail)
 		}
@@ -135,7 +135,7 @@ func help(name string) error {
 		}
 	}
 	fmt.Printf("Edit the patch stacks under %s/ with Quilt.\n\n%s\n  %s\n", packagesDirectory(), heading("Usage"),
-		stdout.paint(cyan, "overlay COMMAND [ARGS...]"))
+		stdout.paint(cyan, "nix-patch-stack COMMAND [ARGS...]"))
 	for _, g := range groups {
 		fmt.Printf("\n%s\n", heading(g.title))
 		for _, c := range g.commands {
@@ -144,15 +144,15 @@ func help(name string) error {
 		}
 	}
 	fmt.Printf("\n%s\n  %s\n", heading("A new patch"), stdout.paint(dim,
-		"overlay new ppp fix-timeout pppd/main.c   # start it and track a file\n"+
-			"  overlay edit ppp pppd/main.c              # change the file\n"+
-			"  overlay refresh ppp                       # write pkgs/ppp/patches/NNNN-fix-timeout.patch"))
+		"nix-patch-stack new ppp fix-timeout pppd/main.c   # start it and track a file\n"+
+			"  nix-patch-stack edit ppp pppd/main.c              # change the file\n"+
+			"  nix-patch-stack refresh ppp                       # write pkgs/ppp/patches/NNNN-fix-timeout.patch"))
 	fmt.Printf("\n%s\n  %s\n", heading("Environment"), stdout.paint(dim,
 		"OVERLAY_PACKAGES   package directories, from the flake root (pkgs)\n"+
 			"  OVERLAY_WORKTREES  where worktrees go (.patch-worktrees/$OVERLAY_PACKAGES)\n"+
 			"  OVERLAY_ATTRIBUTE  flake output holding the overlay (overlays.default)\n"+
 			"  OVERLAY_KERNEL     package set for kernel module recipes (linuxPackages_latest)"))
-	fmt.Printf("\n%s for the details of one command.\n", stdout.paint(cyan, "overlay help COMMAND"))
+	fmt.Printf("\n%s for the details of one command.\n", stdout.paint(cyan, "nix-patch-stack help COMMAND"))
 	return nil
 }
 
@@ -178,13 +178,13 @@ func dispatch(args []string) error {
 	}
 	if args[0] == "help" {
 		if len(args) > 2 {
-			return usageError{errors.New("usage: overlay help [COMMAND]")}
+			return usageError{errors.New("usage: nix-patch-stack help [COMMAND]")}
 		}
 		return help(strings.Join(args[1:], ""))
 	}
 	c := find(args[0])
 	if c == nil {
-		return usageError{fmt.Errorf("unknown command %q; see overlay help", args[0])}
+		return usageError{fmt.Errorf("unknown command %q; see nix-patch-stack help", args[0])}
 	}
 	args = args[1:]
 	// Quilt's own flags, -h included, pass through untouched.
@@ -192,7 +192,7 @@ func dispatch(args []string) error {
 		return help(c.name)
 	}
 	if len(args) < c.min || (c.max >= 0 && len(args) > c.max) {
-		return usageError{fmt.Errorf("usage: %s", strings.TrimSpace("overlay "+c.name+" "+c.arguments))}
+		return usageError{fmt.Errorf("usage: %s", strings.TrimSpace("nix-patch-stack "+c.name+" "+c.arguments))}
 	}
 	o, err := findOverlay()
 	if err != nil {
@@ -251,7 +251,7 @@ func status(o *overlay, args []string) error {
 			fmt.Printf("  source    %s\n", stdout.paint(dim, strings.TrimSpace(string(source))))
 		}
 	} else {
-		fmt.Printf("  worktree  %s\n", stdout.paint(dim, "none; overlay setup "+pkg))
+		fmt.Printf("  worktree  %s\n", stdout.paint(dim, "none; nix-patch-stack setup "+pkg))
 	}
 	if len(names) > 0 {
 		fmt.Println()
@@ -322,7 +322,7 @@ func newPatch(o *overlay, args []string) error {
 			return err
 		}
 	}
-	done("Started %s; edit, then `overlay refresh %s`", o.relative(filepath.Join(patches, name)), pkg)
+	done("Started %s; edit, then `nix-patch-stack refresh %s`", o.relative(filepath.Join(patches, name)), pkg)
 	return nil
 }
 
@@ -370,7 +370,7 @@ func edit(o *overlay, args []string) error {
 		return err
 	}
 	if applied == 0 {
-		return fmt.Errorf("no current patch; start one with `overlay new %s NAME`", pkg)
+		return fmt.Errorf("no current patch; start one with `nix-patch-stack new %s NAME`", pkg)
 	}
 
 	// A file has to be tracked before it changes, or the patch misses the edit.

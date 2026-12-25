@@ -37,11 +37,11 @@
       );
     in
     {
-      overlays.default = final: _: { overlay = final.callPackage ./package.nix { }; };
+      overlays.default = final: _: { nix-patch-stack = final.callPackage ./package.nix { }; };
 
       packages = forSystems (pkgs: rec {
-        overlay = pkgs.callPackage ./package.nix { };
-        default = overlay;
+        nix-patch-stack = pkgs.callPackage ./package.nix { };
+        default = nix-patch-stack;
       });
 
       devShells = forSystems (pkgs: {
@@ -59,7 +59,7 @@
       formatter = forSystems (pkgs: treefmtFor.${pkgs.stdenv.hostPlatform.system}.config.build.wrapper);
       checks = forSystems (pkgs: {
         formatting = treefmtFor.${pkgs.stdenv.hostPlatform.system}.config.build.check self;
-        build = self.packages.${pkgs.stdenv.hostPlatform.system}.overlay;
+        build = self.packages.${pkgs.stdenv.hostPlatform.system}.nix-patch-stack;
       });
     };
 }

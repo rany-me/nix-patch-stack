@@ -46,7 +46,7 @@ let
     else if builtins.pathExists recipe then
       pkgs.${kernel}.callPackage recipe { }
     else
-      throw "overlay: ${package} is neither in the overlay nor a recipe in ${directory}";
+      throw "nix-patch-stack: ${package} is neither in the overlay nor a recipe in ${directory}";
   ours = patch: builtins.match ".*/${lib.escapeRegex directory}/patches/[^/]+" (toString patch) != null;
 in
 pkgs.stdenvNoCC.mkDerivation (
@@ -353,7 +353,7 @@ func (o *overlay) setup(pkg, supplied string) (string, error) {
 		// repaired in this worktree, so it has to survive the failure.
 		if err := o.run(pkg, "push", "-a"); err != nil {
 			return "", fmt.Errorf("the stack stopped applying; the worktree is kept at the last good patch.\n"+
-				"Force the next one with `overlay quilt %[1]s push -f`, fix the rejects, then `overlay refresh %[1]s`", pkg)
+				"Force the next one with `nix-patch-stack quilt %[1]s push -f`, fix the rejects, then `nix-patch-stack refresh %[1]s`", pkg)
 		}
 	}
 	done("Prepared %s", o.relative(worktree))
@@ -400,7 +400,7 @@ func (o *overlay) refreshAll(packages []string) error {
 				if err := command.Run(); err != nil {
 					os.Stderr.Write(log.Bytes())
 					return fmt.Errorf("%s/%s no longer applies; nothing was written.\n"+
-						"Repair it with `overlay discard %[1]s` and `overlay setup %[1]s`", pkg, name)
+						"Repair it with `nix-patch-stack discard %[1]s` and `nix-patch-stack setup %[1]s`", pkg, name)
 				}
 			}
 			results = append(results, result{pkg + "/" + name, filepath.Join(o.patches(pkg), name), filepath.Join(patches, name)})
