@@ -43,12 +43,8 @@ A package is taken from the overlay by its attribute name. A package directory
 with no attribute of the same name but a `default.nix` is taken to be a kernel
 module recipe and is called from `linuxPackages_latest`.
 
-| Variable            | Default                      | Meaning                                    |
-| ------------------- | ---------------------------- | ------------------------------------------ |
-| `OVERLAY_PACKAGES`  | `pkgs`                       | package directories, from the flake root   |
-| `OVERLAY_WORKTREES` | `.patch-worktrees/pkgs`      | where worktrees go, from the flake root    |
-| `OVERLAY_ATTRIBUTE` | `overlays.default`           | the flake output holding the overlay       |
-| `OVERLAY_KERNEL`    | `linuxPackages_latest`       | package set for kernel module recipes      |
+`nix-patch-stack help` lists the environment variables that change these names and
+directories.
 
 ## Installing
 
@@ -66,7 +62,7 @@ packages = [ inputs.nix-patch-stack.packages.${system}.nix-patch-stack ];
 
 ## Working here
 
-`nix develop` brings Go, `gopls`, `nil` and Quilt. `nix fmt` formats Nix and Go;
-`nix flake check` checks the formatting and builds the tool. After changing Go
-dependencies, run `go mod tidy`, set `vendorHash` in [package.nix](package.nix)
-to `lib.fakeHash`, and copy the hash from the build's mismatch error.
+`nix develop` opens the dev shell. `nix fmt` formats Nix and Go; `nix flake check`
+checks the formatting and builds the tool. After changing Go dependencies, run `go
+mod tidy`, set `vendorHash` in [package.nix](package.nix) to `lib.fakeHash`, and
+copy the hash from the build's mismatch error.
