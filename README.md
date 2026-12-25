@@ -14,10 +14,9 @@ ppp = prev.ppp.overrideAttrs (old: {
 });
 ```
 
-`nix-patch-stack` edits a stack in a throwaway worktree under `.patch-worktrees/`. The
-worktree is the locked source with the package's own patches already applied,
-which is what the stack applies to in the build. Add `.patch-worktrees` to
-`.gitignore`.
+`nix-patch-stack` edits a stack in a throwaway worktree under `.patch-worktrees/`:
+the locked source with the package's own patches applied, as in the build. Add
+`.patch-worktrees` to `.gitignore`.
 
 ```sh
 nix-patch-stack list                              # every stack and its worktree
@@ -28,11 +27,11 @@ nix-patch-stack select ppp 0001-some.patch        # change an older patch instea
 nix-patch-stack discard ppp                       # delete the worktree
 ```
 
-After a flake update, `nix-patch-stack refresh-all` regenerates every stack against the
-new sources and writes nothing unless all of them still apply. When one does
-not, `nix-patch-stack discard NAME` and `nix-patch-stack setup NAME` leave a worktree stopped at
-the failing patch to repair it in. `nix-patch-stack help` lists the rest, including
-`nix-patch-stack quilt NAME ...` for any Quilt command.
+After a flake update, `nix-patch-stack refresh-all` regenerates every stack against
+the new sources and writes nothing unless all of them still apply. To repair one
+that does not, run `nix-patch-stack discard NAME` and `nix-patch-stack setup NAME`,
+which leave a worktree stopped at the failing patch. `nix-patch-stack help` lists
+the rest, including `nix-patch-stack quilt NAME ...` for any Quilt command.
 
 ## The flake it works on
 

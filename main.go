@@ -1,6 +1,4 @@
-// nix-patch-stack edits the patch stacks of a flake's Nixpkgs overlay with Quilt. Each
-// stack gets a throwaway worktree of the package's locked source, where patches
-// are pushed, edited and refreshed back into pkgs/<package>/patches.
+// nix-patch-stack edits the patch stacks of a flake's Nixpkgs overlay with Quilt.
 package main
 
 import (
@@ -43,7 +41,7 @@ func (p palette) paint(style, text string) string {
 
 var stdout, stderr = paletteFor(os.Stdout), paletteFor(os.Stderr)
 
-// Progress goes to stderr so that stdout stays what a command was asked for.
+// Progress goes to stderr, so that stdout holds only a command's result.
 func step(format string, args ...any) {
 	fmt.Fprintln(os.Stderr, stderr.paint(cyan, "::"), fmt.Sprintf(format, args...))
 }

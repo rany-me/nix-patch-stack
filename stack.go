@@ -165,8 +165,8 @@ func validPackage(pkg string) error {
 	return nil
 }
 
-// known rejects a package without a stack, for the commands that must not
-// conjure one up from a typo.
+// known rejects a package without a stack, for the commands where a typo must
+// not create one.
 func (o *overlay) known(pkg string) error {
 	if err := validPackage(pkg); err != nil {
 		return err
@@ -188,8 +188,7 @@ func patchNames(directory string) ([]string, error) {
 	}
 	var names []string
 	for _, entry := range entries {
-		// The overlay applies every file here, so a stray one is an error
-		// rather than something to skip.
+		// The overlay applies every file here, so a stray one is an error.
 		if !patchPattern.MatchString(entry.Name()) {
 			return nil, fmt.Errorf("%s: patches must be named NNNN-description.patch", filepath.Join(directory, entry.Name()))
 		}
